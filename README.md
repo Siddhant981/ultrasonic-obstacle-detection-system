@@ -1,62 +1,64 @@
-# Ultrasonic Obstacle Detection System (Arduino)
+# Three-Direction Ultrasonic Obstacle Alert
 
-## Project Overview:
-This project is a robotics-based obstacle detection system built using Arduino UNO and multiple ultrasonic sensors. The system detects objects in real-time and provides visual and audio alerts using RGB LED and a buzzer.
+An Arduino Uno project that reads three HC-SR04 ultrasonic sensors (front, left, and right) and communicates proximity conditions through an RGB LED and buzzer.
 
-This project was developed as part of structured robotics training under Automation & Coding Department (TRSKNCOE Training 2026).
+This project was developed as part of robotics training under the Automation & Coding Department (TRSKNCOE Training 2026) and demonstrated in Tinkercad.
 
+## System behavior
 
-## Features:
-- Real-time obstacle detection using 3 ultrasonic sensors
-- Direction-based distance monitoring (Front, Left, Right)
-- RGB LED indication based on distance thresholds
-- Buzzer alert system for safety warning
-- Serial Monitor output for debugging and monitoring
-- Built and simulated using Tinkercad
+- Measures distance in three directions.
+- Prints each sensor reading to the Serial Monitor at 9600 baud.
+- Activates the buzzer when a valid reading is below 100 cm.
+- Uses an RGB indication with this priority:
+  - **Red:** front reading below 100 cm.
+  - **Green:** right reading below 50 cm, when the front condition is not active.
+  - **Blue:** left reading between 20 cm and 40 cm, when neither higher-priority condition is active.
+  - **Off:** none of the above conditions is active.
+- Uses a finite echo timeout and treats a missing echo as an invalid measurement, not as an obstacle at zero distance.
 
+## Pin map
 
-## Components Used:
-- Arduino UNO
-- Ultrasonic Sensors (HC-SR04) × 3
-- RGB LED
-- Buzzer
-- Resistors & jumper wires
-- Breadboard (Simulation)
-- Tinkercad (Simulation environment)
+| Signal | Arduino pin |
+|---|---:|
+| Front TRIG / ECHO | D10 / D11 |
+| Left TRIG / ECHO | D13 / D12 |
+| Right TRIG / ECHO | D8 / D9 |
+| RGB red / green / blue | D4 / D5 / D6 |
+| Buzzer | D3 |
 
+Check the circuit and component wiring before uploading the sketch.
 
-## Working Logic
-- Front sensor < 100 cm → Red LED ON  
-- Right sensor < 50 cm → Green LED ON  
-- Left sensor between 20–40 cm → Blue LED ON  
-- Any obstacle detected → Buzzer ON  
-- Otherwise system remains in idle state  
+## Run
 
+1. Open `obstacle_detection.ino` in the Arduino IDE.
+2. Select Arduino Uno and the correct port, or open the corresponding Tinkercad circuit.
+3. Verify the pin map and wiring.
+4. Upload or start the simulation.
+5. Open the Serial Monitor at **9600 baud**.
 
-## Programming Language
-- C++ (Arduino IDE)
+## Validation and scope
 
+- **Environment:** Tinkercad simulation.
+- **Physical hardware validation:** not claimed by this repository.
+- The alert thresholds are simple rules for demonstration; they are not a certified collision-avoidance system.
 
-## Learning Outcomes
-- Basics of Arduino programming  
-- Sensor integration (Ultrasonic sensors)  
-- Conditional logic implementation in embedded systems  
-- Debugging and troubleshooting C++ code  
-- Real-time system behavior understanding  
-- Circuit design using Tinkercad  
-- Serial communication for monitoring  
+## Engineering notes
 
+- Sensor readings are obtained before alert outputs are evaluated, avoiding use of stale readings from the prior loop.
+- `pulseIn()` uses a 30 ms timeout so a missing echo does not block the loop indefinitely.
+- A 60 ms gap is inserted between sensor pings to reduce ultrasonic cross-talk.
+- LED output uses explicit priority so only one directional indication is selected at a time.
 
-## Challenges Faced
-The biggest challenge was debugging the logic for multiple sensors and understanding real-time behavior in embedded systems. This was my first hands-on experience with C++ in robotics.
+## Current limitations
 
+- No sensor calibration or measurement filtering.
+- No confidence handling beyond the no-echo timeout.
+- The threshold rules do not account for robot speed, braking distance, or obstacle motion.
+- Tinkercad behavior does not replace physical validation.
 
-## Future Improvements
-- Add LCD display for real-time distance output  
-- Integrate IoT module (ESP32/WiFi)  
-- Improve accuracy with calibration  
-- Convert into physical hardware prototype
+## Possible next steps
 
-## Project Links
-
-- GitHub Repository: https://github.com/Siddhant981/ultrasonic-obstacle-detection-system.
+- Log repeated measurements and quantify variation.
+- Add a filtering stage and configurable thresholds.
+- Test physical sensor placement and cross-talk.
+- Separate sensing, decision, and output logic into reusable modules.
